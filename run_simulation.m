@@ -48,7 +48,7 @@ x_f  = ceil(N(1)/2);
 y_f  = ceil(N(2)/2);
 z_f  = (mean(ZB) + mean(ZA)) / 2;
 Locs_f = [x_f; y_f; z_f];                        % Focal point coordinates
-t_max=max(round(vecnorm((Locs_f - [Locs_arrayA, Locs_arrayB]).*Ds.') / v / Dt));
+t_max = max(round(vecnorm((Locs_f - [Locs_arrayA, Locs_arrayB]).*Ds.') / v / Dt));
 
 %% === Main Loop: Array A, B, and A+B ===
 for flag_a = 1:3
