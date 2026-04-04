@@ -1,2 +1,21 @@
-# acoustics_array_simulation
-Simulate the 2D pressure field produced by each of the two NxN arrays individually, then combined. Model each element as a point source.
+# 3D Ultrasonic FDTD Simulation
+
+This MATLAB project implements a 3D Finite-Difference Time-Domain (FDTD) simulation of ultrasonic wave propagation using the Westervelt equation. It supports nonlinear effects, PML boundaries, and configurable array sources.
+
+---
+
+## **Project Structure**
+
+- `Param_setGlobalConstant.m` – Defines global physical constants.
+- `FW_FD.m` – Main FDTD solver for pressure field evolution.
+- `run_simulation.m` – Example script to set parameters, initialize arrays, and run the solver.
+- `README.md` – This file.
+
+---
+
+## **Setup Instructions**
+
+1. Open MATLAB (R2020b or newer recommended).
+2. Add project folder to MATLAB path:
+   ```matlab
+   addpath('path_to_project_folder');
