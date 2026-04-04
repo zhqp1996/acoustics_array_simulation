@@ -19,7 +19,7 @@ d     = 3.5e-3 / Ds(1);           % Element spacing (< lambda/2)
 
 NPml  = 30;                       % PML thickness
 N     = N_doi + 2*NPml;           % Total grid size including PML
-Nt    = 1500;                     % Number of time steps
+Nt    = 1000;                     % Number of time steps
 
 %% === Array A: Generate Element Positions ===
 xA = ceil(d * ([0:Ne-1] - (Ne-1)/2) + N(1)/2);  % X coordinates
@@ -48,6 +48,7 @@ x_f  = ceil(N(1)/2);
 y_f  = ceil(N(2)/2);
 z_f  = (mean(ZB) + mean(ZA)) / 2;
 Locs_f = [x_f; y_f; z_f];                        % Focal point coordinates
+t_max=max(round(vecnorm((Locs_f - [Locs_arrayA, Locs_arrayB]).*Ds.') / v / Dt));
 
 %% === Main Loop: Array A, B, and A+B ===
 for flag_a = 1:3
@@ -64,7 +65,7 @@ for flag_a = 1:3
     end
 
     % Generate source signal for the array
-    [X, t_f] = source_array_Gp(fc, FWHM, Nt, Dt, Ds, Locs_array, Locs_f, v);
+    [X, t_f] = source_array_Gp(fc, FWHM, Nt, Dt, Ds, Locs_array, Locs_f, t_max);
 
     % Compute the pressure field using FDTD
     p_out = FW_FD(N, NPml, Nt, Ds, Dt, X, Locs_array, t_f, Locs_f);
@@ -80,17 +81,16 @@ for flag_a = 1:3
 end
 
 %% === Source Signal Generation Function ===
-function [X, t_f] = source_array_Gp(fc, FWHM, Nt, Dt, Ds, Locs_array, Locs_f, v)
-    global p0
+function [X, t_f] = source_array_Gp(fc, FWHM, Nt, Dt, Ds, Locs_array, Locs_f, t_max)
+    global p0 v
 
     % Calculate time delays from each element to focus point
-    for ii = 1:size(Locs_array, 2)
-        t_ij(ii) = round(norm(Ds .* (Locs_f - Locs_array(:, ii))) / v / Dt);
-    end
+    diffs = (Locs_array - Locs_f).*Ds.';  % 3×N matrix of weighted differences
+    t_ij = round(sqrt(sum(diffs.^2,1)) / v / Dt);  % 1×N vector of time steps
 
     % Adjust start times based on maximum delay
     t_d  = max(t_ij) - t_ij;
-    nt0  = max(t_d) + 1;   % X(nt0):=X(0)
+    nt0  = max(t_max- t_ij) + 1;   % X(nt0):=X(0)
     t_f  = nt0 - t_d;
 
     % Time vector for signal generation
